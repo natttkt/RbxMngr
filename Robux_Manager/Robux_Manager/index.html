@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100d20">
+<meta name="description" content="Organiza tus límites de envío de Robux y tus ganancias.">
+<link rel="manifest" href="manifest.json">
+<title>Robux Manager</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0b18;--panel:#171426;--panel2:#201b34;--line:#332b4d;--text:#f7f4ff;--muted:#aaa2c1;--purple:#9b72ff;--pink:#ed78c8;--mint:#62e6bd;--blue:#70a9ff;--red:#ff758d;--yellow:#ffd27a;--radius:20px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#30204d 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:92px}
+button,input,select{font:inherit}button{cursor:pointer;border:0}.app{max-width:1120px;margin:auto;padding:18px 16px 30px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 22px}.brand{display:flex;gap:11px;align-items:center}.logo{width:43px;height:43px;border-radius:15px;background:linear-gradient(135deg,var(--purple),var(--pink));display:grid;place-items:center;font-size:22px;box-shadow:0 8px 25px #9b72ff40}.brand h1{font-size:19px;margin:0;letter-spacing:.2px}.brand p{margin:1px 0 0;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px;background:#171426}
+h2{font-size:20px;margin:0 0 5px}h3{font-size:15px;margin:0 0 12px}.sub{color:var(--muted);font-size:13px;margin:0 0 16px}.view{display:none}.view.active{display:block}.hero{background:linear-gradient(120deg,#30204d,#211b3b 60%,#17253d);border:1px solid #51406d;border-radius:24px;padding:21px;margin-bottom:16px;position:relative;overflow:hidden}.hero:after{content:"✦";position:absolute;right:22px;top:12px;font-size:90px;color:#ffffff0c}.eyebrow{font-size:12px;color:#d1c2ff;text-transform:uppercase;letter-spacing:1px}.big{font-size:34px;font-weight:800;letter-spacing:-1px;margin:5px 0}.hero small{color:#d4cce8}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 20px}.stat,.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:19px;margin-top:4px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 12px}.section-head h3{margin:0}.accounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.account{background:linear-gradient(145deg,#1c1830,#151321);border:1px solid var(--line);border-radius:19px;padding:16px}.account-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.account-name{font-weight:700}.status{font-size:11px;border-radius:999px;padding:4px 8px;background:#ffffff0c;color:var(--mint)}.status.medium{color:var(--yellow)}.status.low{color:var(--red)}.balance{font-size:25px;font-weight:800;margin:10px 0 0}.muted{color:var(--muted)}.progress{height:8px;background:#39314e;border-radius:10px;overflow:hidden;margin:10px 0 8px}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));border-radius:10px}.account-foot{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;gap:8px}.release{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:#d9d1ed}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin:0 0 13px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.field input,.field select{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:#100e1b;color:var(--text);outline:none}.field input:focus,.field select:focus{border-color:var(--purple)}.btn{padding:11px 15px;border-radius:12px;font-weight:700;background:linear-gradient(120deg,var(--purple),#b16fe8);color:white}.btn.secondary{background:#28223d;border:1px solid var(--line);color:var(--text)}.btn.danger{background:#472235;color:#ffc4d0}.btn.small{font-size:12px;padding:7px 10px}.actions{display:flex;gap:8px;flex-wrap:wrap}.full{width:100%}.notice{border:1px solid #66532e;background:#332a1a;color:#ffdfa1;padding:11px 13px;border-radius:13px;font-size:12px;margin:12px 0}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}.list{display:grid;gap:9px}.item{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px;display:flex;justify-content:space-between;gap:12px;align-items:center}.item strong{display:block}.item small{color:var(--muted)}.amount{font-weight:800;white-space:nowrap}.tag{font-size:10px;border-radius:999px;padding:4px 7px;background:#253c38;color:var(--mint);display:inline-block;margin-top:5px}.tag.pending{background:#382c4f;color:#d5bfff}.result{margin-top:15px}.result-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.result-row:last-child{border:0}.result-row small{color:var(--muted);display:block}.result-row b{font-variant-numeric:tabular-nums}.money{color:var(--mint)}.nav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#120f20f2;backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:flex;justify-content:center;gap:4px}.nav button{background:transparent;color:var(--muted);border-radius:12px;padding:7px 8px;min-width:0;flex:1;max-width:120px;font-size:10px}.nav button span{display:block;font-size:18px;margin-bottom:1px}.nav button.active{background:#30264a;color:#e5d8ff}.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#e9fff7;color:#103d32;padding:10px 16px;border-radius:999px;font-weight:700;font-size:13px;display:none;z-index:30;box-shadow:0 8px 30px #0008}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.calendar-day{padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:9px}.calendar-day h4{margin:0 0 8px;color:#d9caff}.calendar-entry{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:13px}.footer-note{color:var(--muted);font-size:11px;margin:18px 2px}
+@media(min-width:760px){.app{padding:28px 28px 40px}.nav{top:0;bottom:auto;left:auto;right:auto;position:relative;background:transparent;border:0;backdrop-filter:none;padding:0;justify-content:flex-end;margin:-58px 0 28px}.nav button{flex:0 0 auto;max-width:none;padding:8px 13px;font-size:12px}.nav button span{display:none}.app{padding-top:22px}.top{margin-bottom:55px}.accounts{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{padding:25px}.big{font-size:40px}}
+@media(max-width:420px){.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:16px}.accounts{grid-template-columns:1fr}.big{font-size:30px}.grid2{grid-template-columns:1fr}.nav button{font-size:9px;padding:6px 3px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand"><div class="logo">R</div><div><h1>Robux Manager</h1><p>Controla tus envíos y tus ganancias</p></div></div><div class="pill" id="todayPill">Hoy</div></header>
+<main>
+<section class="view active" id="dashboard">
+<div class="hero"><div class="eyebrow">Robux disponibles · 4 cuentas</div><div class="big" id="totalAvailable">40.000 R$</div><small id="totalUsed">0 R$ ocupados de 40.000 R$</small></div>
+<div class="stats"><div class="stat"><span>Disponibles</span><strong id="statAvailable">40.000</strong></div><div class="stat"><span>Ocupados</span><strong id="statUsed">0</strong></div><div class="stat"><span>Ganancias</span><strong class="money" id="statMoney">$0</strong></div></div>
+<div class="section-head"><h3>Mis cuentas</h3><span class="muted" style="font-size:11px">10.000 R$ por cuenta</span></div>
+<div class="accounts" id="accountCards"></div>
+<div class="section-head"><h3>Próximas liberaciones</h3><button class="btn secondary small" onclick="showView('calendar')">Ver calendario</button></div>
+<div class="list" id="nextReleases"></div>
+<p class="footer-note">Los datos son estimaciones basadas exclusivamente en los envíos que registres. No se consulta Roblox.</p>
+</section>
+
+<section class="view" id="register">
+<h2>Registrar envío</h2><p class="sub">Guarda cada operación para actualizar el límite móvil de 30 días.</p>
+<div class="panel">
+<form id="sendForm">
+<div class="field"><label for="sendAccount">Cuenta de origen</label><select id="sendAccount"><option value="1">Cuenta 1</option><option value="2">Cuenta 2</option><option value="3">Cuenta 3</option><option value="4">Cuenta 4</option></select></div>
+<div class="field"><label for="sendAmount">Robux enviados</label><input id="sendAmount" type="number" min="1" step="1" placeholder="Ej. 700" required></div>
+<div class="grid2"><div class="field"><label for="sendDate">Fecha del envío</label><input id="sendDate" type="date" required></div><div class="field"><label for="sendEarning">Dinero ganado</label><input id="sendEarning" type="number" min="0" step="0.01" placeholder="Ej. 15.00" value="0"></div></div>
+<div class="field"><label for="sendNote">Nota (opcional)</label><input id="sendNote" maxlength="80" placeholder="Cliente, pedido, referencia..."></div>
+<div class="notice" id="availableHint">Selecciona una cuenta para ver su disponibilidad.</div>
+<button class="btn full" type="submit">＋ Guardar envío</button>
+</form></div>
+<div class="notice">La ganancia se registra por operación. Puedes escribir el importe que recibiste por ese envío; la moneda se configura en Ajustes.</div>
+</section>
+
+<section class="view" id="calculator">
+<h2>Calculadora de envíos</h2><p class="sub">Distribuye una cantidad sin superar la disponibilidad registrada.</p>
+<div class="panel">
+<div class="field"><label for="targetAmount">¿Cuántos Robux necesitas enviar?</label><input id="targetAmount" type="number" min="1" step="1" placeholder="Ej. 7000"></div>
+<div class="field"><label for="strategy">Criterio de reparto</label><select id="strategy"><option value="highest">Primero la cuenta con mayor disponibilidad</option><option value="lowest">Primero la cuenta con menor disponibilidad</option><option value="order">En orden: Cuenta 1, 2, 3 y 4</option></select></div>
+<button class="btn full" id="calculateBtn">Calcular distribución</button>
+<div class="result" id="calcResult"><div class="empty">Introduce una cantidad y calcula el reparto.</div></div>
+</div>
+<div class="notice">La calculadora usa los registros actuales. No realiza envíos: solo propone una distribución.</div>
+</section>
+
+<section class="view" id="history">
+<h2>Historial de envíos</h2><p class="sub">Consulta, revisa o elimina operaciones registradas.</p>
+<div class="toolbar" style="margin-bottom:12px"><select id="historyFilter" class="pill" style="background:var(--panel);color:var(--text);border:1px solid var(--line);padding:9px"><option value="all">Todas las cuentas</option><option value="1">Cuenta 1</option><option value="2">Cuenta 2</option><option value="3">Cuenta 3</option><option value="4">Cuenta 4</option></select><select id="statusFilter" class="pill" style="background:var(--panel);color:var(--text);border:1px solid var(--line);padding:9px"><option value="all">Todos los estados</option><option value="pending">Pendientes</option><option value="released">Liberados</option></select></div>
+<div class="list" id="historyList"></div>
+</section>
+
+<section class="view" id="calendar">
+<h2>Calendario de liberaciones</h2><p class="sub">Robux que volverán a estar disponibles, ordenados por fecha.</p>
+<div class="stats"><div class="stat"><span>Pendientes</span><strong id="calendarCount">0</strong></div><div class="stat"><span>Por liberarse</span><strong id="calendarAmount">0</strong></div><div class="stat"><span>Próxima fecha</span><strong id="calendarNext">—</strong></div></div>
+<div id="calendarList"></div>
+</section>
+
+<section class="view" id="earnings">
+<h2>Mis ganancias</h2><p class="sub">Ingresos que has registrado por cada envío.</p>
+<div class="hero"><div class="eyebrow">Ganancias acumuladas</div><div class="big money" id="earningsTotal">$0</div><small id="earningsMeta">0 operaciones · 0 Robux enviados</small></div>
+<div class="accounts" id="earningsByAccount"></div>
+<div class="section-head"><h3>Detalle de ingresos</h3></div><div class="list" id="earningsList"></div>
+</section>
+
+<section class="view" id="settings">
+<h2>Ajustes y copias de seguridad</h2><p class="sub">Personaliza la moneda y protege tus registros.</p>
+<div class="panel">
+<div class="field"><label for="currency">Moneda de tus ganancias</label><select id="currency"><option value="COP">COP · Peso colombiano</option><option value="USD">USD · Dólar estadounidense</option><option value="EUR">EUR · Euro</option><option value="MXN">MXN · Peso mexicano</option><option value="ARS">ARS · Peso argentino</option><option value="PEN">PEN · Sol peruano</option></select></div>
+<button class="btn full" id="saveSettings">Guardar ajustes</button>
+</div>
+<div class="panel" style="margin-top:12px"><h3>Copias de seguridad</h3><p class="sub">Exporta un archivo JSON o restaura una copia anterior.</p><div class="actions"><button class="btn" id="exportBtn">↓ Exportar respaldo</button><button class="btn secondary" id="importBtn">↑ Restaurar respaldo</button><input id="importFile" type="file" accept="application/json,.json" hidden></div></div>
+<div class="panel" style="margin-top:12px"><h3>Almacenamiento</h3><p class="sub">Los datos se guardan automáticamente en este navegador y dispositivo.</p><button class="btn danger" id="clearBtn">Borrar todos los registros</button></div>
+<div class="notice">Importante: el almacenamiento local no sincroniza automáticamente entre tu celular y PC. Exporta e importa respaldos para trasladar tus datos. No guardes información sensible en un dispositivo compartido.</div>
+</section>
+</main>
+</div>
+<nav class="nav" aria-label="Navegación principal">
+<button class="active" data-view="dashboard"><span>⌂</span>Inicio</button><button data-view="register"><span>＋</span>Registrar</button><button data-view="calculator"><span>⌁</span>Calcular</button><button data-view="history"><span>▤</span>Historial</button><button data-view="calendar"><span>▦</span>Calendario</button><button data-view="earnings"><span>＄</span>Ganancias</button><button data-view="settings"><span>⚙</span>Ajustes</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+'use strict';
+const KEY='robuxManagerDataV1', LIMIT=10000, DAYS=30;
+const $=id=>document.getElementById(id);
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const parseDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const addDays=(s,n)=>{const d=parseDate(s);d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const fmtDate=s=>parseDate(s).toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'numeric'});
+const number=n=>new Intl.NumberFormat('es-CO',{maximumFractionDigits:0}).format(n);
+const money=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:state.settings.currency||'COP',maximumFractionDigits:2}).format(n||0);
+const uid=()=>`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
+let state={version:1,settings:{currency:'COP'},records:[]};
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&Array.isArray(saved.records))state={...state,...saved,settings:{...state.settings,...saved.settings}}}catch(e){console.warn('No se pudo leer el almacenamiento',e)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('No se pudo guardar. Revisa el espacio del navegador.')}};
+const toast=msg=>{const el=$('toast');el.textContent=msg;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2400)};
+const isPending=r=>r.releaseDate>todayISO();
+const activeRecords=(account,asOf=todayISO())=>state.records.filter(r=>r.account===account&&r.date<=asOf&&r.releaseDate>asOf);
+const used=account=>activeRecords(account).reduce((s,r)=>s+r.amount,0);
+const available=account=>Math.max(0,LIMIT-used(account));
+const totalSent=()=>state.records.reduce((s,r)=>s+r.amount,0);
+const totalEarnings=()=>state.records.reduce((s,r)=>s+(Number(r.earning)||0),0);
+const sortedPending=()=>state.records.filter(isPending).sort((a,b)=>a.releaseDate.localeCompare(b.releaseDate)||a.date.localeCompare(b.date));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));render();window.scrollTo({top:0,behavior:'smooth'})}
+window.showView=showView;
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+function renderDashboard(){
+ const av=[1,2,3,4].reduce((s,a)=>s+available(a),0),us=40000-av;
+ $('totalAvailable').textContent=number(av)+' R$';$('totalUsed').textContent=number(us)+' R$ ocupados de 40.000 R$';
+ $('statAvailable').textContent=number(av);$('statUsed').textContent=number(us);$('statMoney').textContent=money(totalEarnings());
+ $('accountCards').innerHTML=[1,2,3,4].map(a=>{const u=used(a),v=available(a),p=u/LIMIT*100;const status=v>=7000?'Alta':v>=3000?'Media':'Baja';const cls=v>=7000?'':v>=3000?'medium':'low';const next=sortedPending().filter(r=>r.account===a)[0];return `<article class="account"><div class="account-top"><span class="account-name">Cuenta ${a}</span><span class="status ${cls}">Disponibilidad ${status}</span></div><div class="balance">${number(v)} <small class="muted" style="font-size:12px">R$ libres</small></div><div class="progress"><i style="width:${p}%"></i></div><div class="account-foot"><span>${number(u)} ocupados</span><span>${p.toFixed(0)}% usado</span></div><div class="release">${next?`Próxima liberación: <b>${fmtDate(next.releaseDate)}</b> · ${number(next.amount)} R$`:'Sin liberaciones pendientes'}</div></article>`}).join('');
+ const upcoming=sortedPending().slice(0,4);$('nextReleases').innerHTML=upcoming.length?upcoming.map(r=>`<div class="item"><div><strong>Cuenta ${r.account} · ${number(r.amount)} R$</strong><small>Se libera ${fmtDate(r.releaseDate)}</small></div><span class="tag pending">Pendiente</span></div>`).join(''):'<div class="empty">No tienes liberaciones pendientes.</div>';
+}
+function renderHistory(){
+ const f=$('historyFilter').value,sf=$('statusFilter').value;
+ let arr=[...state.records].sort((a,b)=>b.date.localeCompare(a.date));
+ if(f!=='all')arr=arr.filter(r=>String(r.account)===f);
+ if(sf==='pending')arr=arr.filter(isPending);if(sf==='released')arr=arr.filter(r=>!isPending(r));
+ $('historyList').innerHTML=arr.length?arr.map(r=>`<div class="item"><div style="min-width:0"><strong>Cuenta ${r.account} · ${number(r.amount)} R$</strong><small>${fmtDate(r.date)} → liberación ${fmtDate(r.releaseDate)}${r.note?' · '+esc(r.note):''}</small><br><span class="tag ${isPending(r)?'pending':''}">${isPending(r)?'Pendiente de liberación':'Liberado'}</span> <small class="money">${money(r.earning)}</small></div><div style="text-align:right"><button class="btn danger small" data-delete="${esc(r.id)}">Eliminar</button></div></div>`).join(''):'<div class="empty">Todavía no hay envíos registrados.</div>';
+ document.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>{if(confirm('¿Eliminar este registro? Esta acción no se puede deshacer.')){state.records=state.records.filter(r=>r.id!==b.dataset.delete);save();render();toast('Registro eliminado')}}));
+}
+function renderCalendar(){
+ const arr=sortedPending(),groups={};arr.forEach(r=>(groups[r.releaseDate]??=[]).push(r));
+ $('calendarCount').textContent=arr.length;$('calendarAmount').textContent=number(arr.reduce((s,r)=>s+r.amount,0));$('calendarNext').textContent=arr[0]?fmtDate(arr[0].releaseDate):'—';
+ $('calendarList').innerHTML=arr.length?Object.entries(groups).map(([date,rows])=>`<div class="calendar-day"><h4>${fmtDate(date)}</h4>${rows.map(r=>`<div class="calendar-entry"><span>Cuenta ${r.account} · enviado ${fmtDate(r.date)}</span><b>${number(r.amount)} R$</b></div>`).join('')}</div>`).join(''):'<div class="empty">No hay Robux pendientes de liberación.</div>';
+}
+function renderEarnings(){
+ $('earningsTotal').textContent=money(totalEarnings());$('earningsMeta').textContent=`${state.records.length} operaciones · ${number(totalSent())} Robux enviados`;
+ $('earningsByAccount').innerHTML=[1,2,3,4].map(a=>{const rows=state.records.filter(r=>r.account===a),sum=rows.reduce((s,r)=>s+(Number(r.earning)||0),0);return `<div class="account"><div class="muted" style="font-size:12px">Cuenta ${a}</div><div class="balance money" style="font-size:22px">${money(sum)}</div><small class="muted">${rows.length} operaciones · ${number(rows.reduce((s,r)=>s+r.amount,0))} R$ enviados</small></div>`}).join('');
+ const arr=[...state.records].filter(r=>Number(r.earning)>0).sort((a,b)=>b.date.localeCompare(a.date));
+ $('earningsList').innerHTML=arr.length?arr.map(r=>`<div class="item"><div><strong>Cuenta ${r.account} · ${number(r.amount)} R$</strong><small>${fmtDate(r.date)}</small></div><b class="amount money">${money(r.earning)}</b></div>`).join(''):'<div class="empty">Aún no has registrado ganancias.</div>';
+}
+function render(){
+ $('todayPill').textContent=new Date().toLocaleDateString('es-CO',{day:'numeric',month:'short'});
+ renderDashboard();renderHistory();renderCalendar();renderEarnings();
+ $('currency').value=state.settings.currency||'COP';
+ const account=Number($('sendAccount').value||1),av=available(account);
+ $('availableHint').textContent=`Cuenta ${account}: ${number(av)} Robux disponibles de ${number(LIMIT)}.`;
+}
+$('sendAccount').addEventListener('change',render);
+$('sendForm').addEventListener('submit',e=>{
+ e.preventDefault();const account=Number($('sendAccount').value),amount=Number($('sendAmount').value),date=$('sendDate').value,earning=Number($('sendEarning').value||0),note=$('sendNote').value.trim();
+ if(!Number.isInteger(amount)||amount<=0){toast('Ingresa una cantidad entera de Robux.');return}
+ if(!date||date>todayISO()){toast('La fecha no puede ser futura.');return}
+ const occupiedAtDate=state.records.filter(r=>r.account===account&&r.date<=date&&r.releaseDate>date).reduce((s,r)=>s+r.amount,0);
+ if(amount>LIMIT-occupiedAtDate){toast(`En esa fecha solo había ${number(Math.max(0,LIMIT-occupiedAtDate))} R$ disponibles.`);return}
+ if(!Number.isFinite(earning)||earning<0){toast('La ganancia debe ser cero o mayor.');return}
+ state.records.push({id:uid(),account,amount,date,releaseDate:addDays(date,DAYS),earning,note});
+ save();$('sendForm').reset();$('sendDate').value=todayISO();$('sendEarning').value='0';render();toast('Envío registrado correctamente.');showView('dashboard');
+});
+$('calculateBtn').addEventListener('click',()=>{
+ const target=Number($('targetAmount').value),strategy=$('strategy').value,out=$('calcResult');
+ if(!Number.isInteger(target)||target<=0){out.innerHTML='<div class="notice">Introduce una cantidad entera mayor que cero.</div>';return}
+ let order=[1,2,3,4].map(a=>({account:a,available:available(a)}));
+ if(strategy==='highest')order.sort((a,b)=>b.available-a.available||a.account-b.account);
+ if(strategy==='lowest')order.sort((a,b)=>a.available-b.available||a.account-b.account);
+ let remaining=target,alloc={1:0,2:0,3:0,4:0};
+ order.forEach(x=>{const n=Math.min(remaining,x.available);alloc[x.account]=n;remaining-=n});
+ const rows=[1,2,3,4].filter(a=>alloc[a]>0).map(a=>`<div class="result-row"><span>Cuenta ${a}<small>Disponible después</small></span><b>${number(alloc[a])} R$</b><b class="muted">${number(available(a)-alloc[a])} R$</b></div>`).join('');
+ const total=target-remaining,usedAccounts=Object.values(alloc).filter(v=>v>0).length;
+ out.innerHTML=`<div class="panel"><div class="eyebrow">Propuesta de reparto</div><div class="big" style="font-size:28px">${number(total)} <small style="font-size:14px">de ${number(target)} R$</small></div><p class="sub">${usedAccounts===1?'Una sola cuenta puede cubrir el envío.':`Se utilizarían ${usedAccounts} cuentas.`}</p>${rows||'<div class="empty">No hay disponibilidad para esta solicitud.</div>'}<div class="result-row"><span><b>Quedaría pendiente</b></span><b style="color:${remaining?'var(--red)':'var(--mint)'}">${number(remaining)} R$</b></div></div>`;
+});
+$('historyFilter').addEventListener('change',renderHistory);$('statusFilter').addEventListener('change',renderHistory);
+$('saveSettings').addEventListener('click',()=>{state.settings.currency=$('currency').value;save();render();toast('Ajustes guardados.')});
+$('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`robux-manager-backup-${todayISO()}.json`;a.click();URL.revokeObjectURL(url);toast('Copia de seguridad exportada.')});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.records)||!data.settings)throw Error('Formato');const valid=data.records.every(r=>r.id&&[1,2,3,4].includes(Number(r.account))&&Number.isInteger(Number(r.amount))&&Number(r.amount)>0&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&r.releaseDate===addDays(r.date,DAYS));if(!valid)throw Error('Registros inválidos');if(!confirm(`Se importarán ${data.records.length} registros y reemplazarán los datos actuales. ¿Continuar?`))return;state={version:1,settings:{currency:['COP','USD','EUR','MXN','ARS','PEN'].includes(data.settings.currency)?data.settings.currency:'COP'},records:data.records.map(r=>({...r,account:Number(r.account),amount:Number(r.amount),earning:Number(r.earning)||0,note:String(r.note||'')}))};save();render();toast('Respaldo restaurado.')}catch(err){alert('No se pudo restaurar. Verifica que sea un respaldo válido de Robux Manager.')}finally{e.target.value=''}});
+$('clearBtn').addEventListener('click',()=>{if(confirm('¿Seguro que deseas borrar TODOS los envíos y ganancias? Exporta un respaldo antes si quieres conservarlos.')){state.records=[];save();render();toast('Todos los registros fueron borrados.')}});
+$('sendDate').value=todayISO();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+})();
+</script>
+</body></html>
