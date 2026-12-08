@@ -75,8 +75,10 @@ h2{font-size:20px;margin:0 0 5px}h3{font-size:15px;margin:0 0 12px}.sub{color:va
 </section>
 
 <section class="view" id="settings">
-<h2>Ajustes y copias de seguridad</h2><p class="sub">Personaliza la moneda y protege tus registros.</p>
+<h2>Ajustes y copias de seguridad</h2><p class="sub">Personaliza tus cuentas, la moneda y protege tus registros.</p>
 <div class="panel">
+<h3>Nombres de mis cuentas</h3><p class="sub">Ponles nombres fáciles de reconocer. Los registros anteriores conservarán su cuenta correspondiente.</p>
+<div class="grid2"><div class="field"><label for="accountName1">Cuenta 1</label><input id="accountName1" maxlength="28" placeholder="Ej. Principal"></div><div class="field"><label for="accountName2">Cuenta 2</label><input id="accountName2" maxlength="28" placeholder="Ej. Ventas"></div><div class="field"><label for="accountName3">Cuenta 3</label><input id="accountName3" maxlength="28" placeholder="Ej. Alternativa"></div><div class="field"><label for="accountName4">Cuenta 4</label><input id="accountName4" maxlength="28" placeholder="Ej. Reserva"></div></div>
 <div class="field"><label for="currency">Moneda de tus ganancias</label><select id="currency"><option value="COP">COP · Peso colombiano</option><option value="USD">USD · Dólar estadounidense</option><option value="EUR">EUR · Euro</option><option value="MXN">MXN · Peso mexicano</option><option value="ARS">ARS · Peso argentino</option><option value="PEN">PEN · Sol peruano</option></select></div>
 <button class="btn full" id="saveSettings">Guardar ajustes</button>
 </div>
@@ -102,10 +104,11 @@ const fmtDate=s=>parseDate(s).toLocaleDateString('es-CO',{day:'2-digit',month:'s
 const number=n=>new Intl.NumberFormat('es-CO',{maximumFractionDigits:0}).format(n);
 const money=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:state.settings.currency||'COP',maximumFractionDigits:2}).format(n||0);
 const uid=()=>`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
-let state={version:1,settings:{currency:'COP'},records:[]};
-try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&Array.isArray(saved.records))state={...state,...saved,settings:{...state.settings,...saved.settings}}}catch(e){console.warn('No se pudo leer el almacenamiento',e)}
+let state={version:1,settings:{currency:'COP',accountNames:{}},records:[]};
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&Array.isArray(saved.records))state={...state,...saved,settings:{...state.settings,...saved.settings,accountNames:{...state.settings.accountNames,...(saved.settings.accountNames||{})}}}}catch(e){console.warn('No se pudo leer el almacenamiento',e)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('No se pudo guardar. Revisa el espacio del navegador.')}};
 const toast=msg=>{const el=$('toast');el.textContent=msg;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2400)};
+const accountName=a=>(state.settings.accountNames?.[a]||`Cuenta ${a}`).trim()||`Cuenta ${a}`;
 const isPending=r=>r.releaseDate>todayISO();
 const activeRecords=(account,asOf=todayISO())=>state.records.filter(r=>r.account===account&&r.date<=asOf&&r.releaseDate>asOf);
 const used=account=>activeRecords(account).reduce((s,r)=>s+r.amount,0);
@@ -121,32 +124,35 @@ function renderDashboard(){
  const av=[1,2,3,4].reduce((s,a)=>s+available(a),0),us=40000-av;
  $('totalAvailable').textContent=number(av)+' R$';$('totalUsed').textContent=number(us)+' R$ ocupados de 40.000 R$';
  $('statAvailable').textContent=number(av);$('statUsed').textContent=number(us);$('statMoney').textContent=money(totalEarnings());
- $('accountCards').innerHTML=[1,2,3,4].map(a=>{const u=used(a),v=available(a),p=u/LIMIT*100;const status=v>=7000?'Alta':v>=3000?'Media':'Baja';const cls=v>=7000?'':v>=3000?'medium':'low';const next=sortedPending().filter(r=>r.account===a)[0];return `<article class="account"><div class="account-top"><span class="account-name">Cuenta ${a}</span><span class="status ${cls}">Disponibilidad ${status}</span></div><div class="balance">${number(v)} <small class="muted" style="font-size:12px">R$ libres</small></div><div class="progress"><i style="width:${p}%"></i></div><div class="account-foot"><span>${number(u)} ocupados</span><span>${p.toFixed(0)}% usado</span></div><div class="release">${next?`Próxima liberación: <b>${fmtDate(next.releaseDate)}</b> · ${number(next.amount)} R$`:'Sin liberaciones pendientes'}</div></article>`}).join('');
- const upcoming=sortedPending().slice(0,4);$('nextReleases').innerHTML=upcoming.length?upcoming.map(r=>`<div class="item"><div><strong>Cuenta ${r.account} · ${number(r.amount)} R$</strong><small>Se libera ${fmtDate(r.releaseDate)}</small></div><span class="tag pending">Pendiente</span></div>`).join(''):'<div class="empty">No tienes liberaciones pendientes.</div>';
+ $('accountCards').innerHTML=[1,2,3,4].map(a=>{const u=used(a),v=available(a),p=u/LIMIT*100;const status=v>=7000?'Alta':v>=3000?'Media':'Baja';const cls=v>=7000?'':v>=3000?'medium':'low';const next=sortedPending().filter(r=>r.account===a)[0];return `<article class="account"><div class="account-top"><span class="account-name">${esc(accountName(a))}</span><span class="status ${cls}">Disponibilidad ${status}</span></div><div class="balance">${number(v)} <small class="muted" style="font-size:12px">R$ libres</small></div><div class="progress"><i style="width:${p}%"></i></div><div class="account-foot"><span>${number(u)} ocupados</span><span>${p.toFixed(0)}% usado</span></div><div class="release">${next?`Próxima liberación: <b>${fmtDate(next.releaseDate)}</b> · ${number(next.amount)} R$`:'Sin liberaciones pendientes'}</div></article>`}).join('');
+ const upcoming=sortedPending().slice(0,4);$('nextReleases').innerHTML=upcoming.length?upcoming.map(r=>`<div class="item"><div><strong>${esc(accountName(r.account))} · ${number(r.amount)} R$</strong><small>Se libera ${fmtDate(r.releaseDate)}</small></div><span class="tag pending">Pendiente</span></div>`).join(''):'<div class="empty">No tienes liberaciones pendientes.</div>';
 }
 function renderHistory(){
  const f=$('historyFilter').value,sf=$('statusFilter').value;
  let arr=[...state.records].sort((a,b)=>b.date.localeCompare(a.date));
  if(f!=='all')arr=arr.filter(r=>String(r.account)===f);
  if(sf==='pending')arr=arr.filter(isPending);if(sf==='released')arr=arr.filter(r=>!isPending(r));
- $('historyList').innerHTML=arr.length?arr.map(r=>`<div class="item"><div style="min-width:0"><strong>Cuenta ${r.account} · ${number(r.amount)} R$</strong><small>${fmtDate(r.date)} → liberación ${fmtDate(r.releaseDate)}${r.note?' · '+esc(r.note):''}</small><br><span class="tag ${isPending(r)?'pending':''}">${isPending(r)?'Pendiente de liberación':'Liberado'}</span> <small class="money">${money(r.earning)}</small></div><div style="text-align:right"><button class="btn danger small" data-delete="${esc(r.id)}">Eliminar</button></div></div>`).join(''):'<div class="empty">Todavía no hay envíos registrados.</div>';
+ $('historyList').innerHTML=arr.length?arr.map(r=>`<div class="item"><div style="min-width:0"><strong>${esc(accountName(r.account))} · ${number(r.amount)} R$</strong><small>${fmtDate(r.date)} → liberación ${fmtDate(r.releaseDate)}${r.note?' · '+esc(r.note):''}</small><br><span class="tag ${isPending(r)?'pending':''}">${isPending(r)?'Pendiente de liberación':'Liberado'}</span> <small class="money">${money(r.earning)}</small></div><div style="text-align:right"><button class="btn danger small" data-delete="${esc(r.id)}">Eliminar</button></div></div>`).join(''):'<div class="empty">Todavía no hay envíos registrados.</div>';
  document.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>{if(confirm('¿Eliminar este registro? Esta acción no se puede deshacer.')){state.records=state.records.filter(r=>r.id!==b.dataset.delete);save();render();toast('Registro eliminado')}}));
 }
 function renderCalendar(){
  const arr=sortedPending(),groups={};arr.forEach(r=>(groups[r.releaseDate]??=[]).push(r));
  $('calendarCount').textContent=arr.length;$('calendarAmount').textContent=number(arr.reduce((s,r)=>s+r.amount,0));$('calendarNext').textContent=arr[0]?fmtDate(arr[0].releaseDate):'—';
- $('calendarList').innerHTML=arr.length?Object.entries(groups).map(([date,rows])=>`<div class="calendar-day"><h4>${fmtDate(date)}</h4>${rows.map(r=>`<div class="calendar-entry"><span>Cuenta ${r.account} · enviado ${fmtDate(r.date)}</span><b>${number(r.amount)} R$</b></div>`).join('')}</div>`).join(''):'<div class="empty">No hay Robux pendientes de liberación.</div>';
+ $('calendarList').innerHTML=arr.length?Object.entries(groups).map(([date,rows])=>`<div class="calendar-day"><h4>${fmtDate(date)}</h4>${rows.map(r=>`<div class="calendar-entry"><span>${esc(accountName(r.account))} · enviado ${fmtDate(r.date)}</span><b>${number(r.amount)} R$</b></div>`).join('')}</div>`).join(''):'<div class="empty">No hay Robux pendientes de liberación.</div>';
 }
 function renderEarnings(){
  $('earningsTotal').textContent=money(totalEarnings());$('earningsMeta').textContent=`${state.records.length} operaciones · ${number(totalSent())} Robux enviados`;
- $('earningsByAccount').innerHTML=[1,2,3,4].map(a=>{const rows=state.records.filter(r=>r.account===a),sum=rows.reduce((s,r)=>s+(Number(r.earning)||0),0);return `<div class="account"><div class="muted" style="font-size:12px">Cuenta ${a}</div><div class="balance money" style="font-size:22px">${money(sum)}</div><small class="muted">${rows.length} operaciones · ${number(rows.reduce((s,r)=>s+r.amount,0))} R$ enviados</small></div>`}).join('');
+ $('earningsByAccount').innerHTML=[1,2,3,4].map(a=>{const rows=state.records.filter(r=>r.account===a),sum=rows.reduce((s,r)=>s+(Number(r.earning)||0),0);return `<div class="account"><div class="muted" style="font-size:12px">${esc(accountName(a))}</div><div class="balance money" style="font-size:22px">${money(sum)}</div><small class="muted">${rows.length} operaciones · ${number(rows.reduce((s,r)=>s+r.amount,0))} R$ enviados</small></div>`}).join('');
  const arr=[...state.records].filter(r=>Number(r.earning)>0).sort((a,b)=>b.date.localeCompare(a.date));
- $('earningsList').innerHTML=arr.length?arr.map(r=>`<div class="item"><div><strong>Cuenta ${r.account} · ${number(r.amount)} R$</strong><small>${fmtDate(r.date)}</small></div><b class="amount money">${money(r.earning)}</b></div>`).join(''):'<div class="empty">Aún no has registrado ganancias.</div>';
+ $('earningsList').innerHTML=arr.length?arr.map(r=>`<div class="item"><div><strong>${esc(accountName(r.account))} · ${number(r.amount)} R$</strong><small>${fmtDate(r.date)}</small></div><b class="amount money">${money(r.earning)}</b></div>`).join(''):'<div class="empty">Aún no has registrado ganancias.</div>';
 }
 function render(){
  $('todayPill').textContent=new Date().toLocaleDateString('es-CO',{day:'numeric',month:'short'});
  renderDashboard();renderHistory();renderCalendar();renderEarnings();
  $('currency').value=state.settings.currency||'COP';
+ [1,2,3,4].forEach(a=>{const field=$(`accountName${a}`);if(field)field.value=state.settings.accountNames?.[a]||''});
+ [...$('sendAccount').options].forEach(o=>o.textContent=accountName(o.value));
+ [...$('historyFilter').options].forEach(o=>{if(o.value!=='all')o.textContent=accountName(o.value)});
  const account=Number($('sendAccount').value||1),av=available(account);
  $('availableHint').textContent=`Cuenta ${account}: ${number(av)} Robux disponibles de ${number(LIMIT)}.`;
 }
@@ -169,15 +175,15 @@ $('calculateBtn').addEventListener('click',()=>{
  if(strategy==='lowest')order.sort((a,b)=>a.available-b.available||a.account-b.account);
  let remaining=target,alloc={1:0,2:0,3:0,4:0};
  order.forEach(x=>{const n=Math.min(remaining,x.available);alloc[x.account]=n;remaining-=n});
- const rows=[1,2,3,4].filter(a=>alloc[a]>0).map(a=>`<div class="result-row"><span>Cuenta ${a}<small>Disponible después</small></span><b>${number(alloc[a])} R$</b><b class="muted">${number(available(a)-alloc[a])} R$</b></div>`).join('');
+ const rows=[1,2,3,4].filter(a=>alloc[a]>0).map(a=>`<div class="result-row"><span>${esc(accountName(a))}<small>Disponible después</small></span><b>${number(alloc[a])} R$</b><b class="muted">${number(available(a)-alloc[a])} R$</b></div>`).join('');
  const total=target-remaining,usedAccounts=Object.values(alloc).filter(v=>v>0).length;
  out.innerHTML=`<div class="panel"><div class="eyebrow">Propuesta de reparto</div><div class="big" style="font-size:28px">${number(total)} <small style="font-size:14px">de ${number(target)} R$</small></div><p class="sub">${usedAccounts===1?'Una sola cuenta puede cubrir el envío.':`Se utilizarían ${usedAccounts} cuentas.`}</p>${rows||'<div class="empty">No hay disponibilidad para esta solicitud.</div>'}<div class="result-row"><span><b>Quedaría pendiente</b></span><b style="color:${remaining?'var(--red)':'var(--mint)'}">${number(remaining)} R$</b></div></div>`;
 });
 $('historyFilter').addEventListener('change',renderHistory);$('statusFilter').addEventListener('change',renderHistory);
-$('saveSettings').addEventListener('click',()=>{state.settings.currency=$('currency').value;save();render();toast('Ajustes guardados.')});
+$('saveSettings').addEventListener('click',()=>{state.settings.currency=$('currency').value;state.settings.accountNames={};[1,2,3,4].forEach(a=>{const value=$(`accountName${a}`).value.trim();if(value)state.settings.accountNames[a]=value});save();render();toast('Nombres y ajustes guardados.')});
 $('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`robux-manager-backup-${todayISO()}.json`;a.click();URL.revokeObjectURL(url);toast('Copia de seguridad exportada.')});
 $('importBtn').addEventListener('click',()=>$('importFile').click());
-$('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.records)||!data.settings)throw Error('Formato');const valid=data.records.every(r=>r.id&&[1,2,3,4].includes(Number(r.account))&&Number.isInteger(Number(r.amount))&&Number(r.amount)>0&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&r.releaseDate===addDays(r.date,DAYS));if(!valid)throw Error('Registros inválidos');if(!confirm(`Se importarán ${data.records.length} registros y reemplazarán los datos actuales. ¿Continuar?`))return;state={version:1,settings:{currency:['COP','USD','EUR','MXN','ARS','PEN'].includes(data.settings.currency)?data.settings.currency:'COP'},records:data.records.map(r=>({...r,account:Number(r.account),amount:Number(r.amount),earning:Number(r.earning)||0,note:String(r.note||'')}))};save();render();toast('Respaldo restaurado.')}catch(err){alert('No se pudo restaurar. Verifica que sea un respaldo válido de Robux Manager.')}finally{e.target.value=''}});
+$('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.records)||!data.settings)throw Error('Formato');const valid=data.records.every(r=>r.id&&[1,2,3,4].includes(Number(r.account))&&Number.isInteger(Number(r.amount))&&Number(r.amount)>0&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&r.releaseDate===addDays(r.date,DAYS));if(!valid)throw Error('Registros inválidos');if(!confirm(`Se importarán ${data.records.length} registros y reemplazarán los datos actuales. ¿Continuar?`))return;state={version:1,settings:{currency:['COP','USD','EUR','MXN','ARS','PEN'].includes(data.settings.currency)?data.settings.currency:'COP',accountNames:data.settings.accountNames&&typeof data.settings.accountNames==='object'?data.settings.accountNames:{}},records:data.records.map(r=>({...r,account:Number(r.account),amount:Number(r.amount),earning:Number(r.earning)||0,note:String(r.note||'')}))};save();render();toast('Respaldo restaurado.')}catch(err){alert('No se pudo restaurar. Verifica que sea un respaldo válido de Robux Manager.')}finally{e.target.value=''}});
 $('clearBtn').addEventListener('click',()=>{if(confirm('¿Seguro que deseas borrar TODOS los envíos y ganancias? Exporta un respaldo antes si quieres conservarlos.')){state.records=[];save();render();toast('Todos los registros fueron borrados.')}});
 $('sendDate').value=todayISO();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
