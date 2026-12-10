@@ -1,23 +1,13 @@
-ROBux Manager – versión con balance mensual
+Robux Manager - corrección de importes en miles de COP
 
-Incluye todo lo anterior y agrega:
-- Balance mensual de ingresos menos gastos.
-- Selector de mes y comparación contra el mes anterior.
-- Gráfica comparativa de los últimos seis meses.
-- Registro de gastos con fecha, categoría, importe y descripción.
-- Listado de movimientos, con eliminación de gastos.
-- Respaldo JSON incluye ingresos, nombres de cuentas y gastos.
+ACTUALIZACIÓN
+1. Antes de importar, conserva el respaldo corregido Robux_Manager_respaldo_corregido.json.
+2. Sube los archivos de esta carpeta a la raíz del repositorio GitHub, reemplazando los existentes.
+3. Después de publicar, abre la web y restaura el archivo JSON corregido desde Ajustes > Copias de seguridad.
+4. No borres los datos del navegador ni uses "Borrar todos los registros".
 
-Actualización en GitHub Pages:
-1. Descomprime el ZIP.
-2. En tu repositorio RbxMngr, entra a Add file > Upload files.
-3. Sube index.html, manifest.json, sw.js y README.txt directamente a la raíz.
-4. Confirma el reemplazo de archivos y pulsa Commit changes.
-5. Espera la publicación y recarga el mismo enlace.
-
-Compatibilidad de datos:
-- Los registros anteriores de envíos e ingresos permanecen en localStorage.
-- Los gastos comienzan vacíos; registra tus gastos a partir de ahora.
-- La versión acepta respaldos antiguos sin gastos y los importa con una lista vacía.
-
-La aplicación no se conecta con Roblox ni con bancos. Los ingresos y gastos son datos manuales.
+IMPORTES FUTUROS
+En los campos de ingresos y gastos, introduce cantidades en miles de COP:
+37.5 = $37.500 COP; 25 = $25.000 COP.
+La app convierte esos valores a pesos completos al guardarlos.
+Los datos históricos se almacenan en pesos completos.

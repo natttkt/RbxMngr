@@ -36,12 +36,12 @@ h2{font-size:20px;margin:0 0 5px}h3{font-size:15px;margin:0 0 12px}.sub{color:va
 <form id="sendForm">
 <div class="field"><label for="sendAccount">Cuenta de origen</label><select id="sendAccount"><option value="1">Cuenta 1</option><option value="2">Cuenta 2</option><option value="3">Cuenta 3</option><option value="4">Cuenta 4</option></select></div>
 <div class="field"><label for="sendAmount">Robux enviados</label><input id="sendAmount" type="number" min="1" step="1" placeholder="Ej. 700" required></div>
-<div class="grid2"><div class="field"><label for="sendDate">Fecha del envío</label><input id="sendDate" type="date" required></div><div class="field"><label for="sendEarning">Dinero ganado</label><input id="sendEarning" type="number" min="0" step="0.01" placeholder="Ej. 15.00" value="0"></div></div>
+<div class="grid2"><div class="field"><label for="sendDate">Fecha del envío</label><input id="sendDate" type="date" required></div><div class="field"><label for="sendEarning">Dinero ganado (miles de COP)</label><input id="sendEarning" type="number" min="0" step="0.01" placeholder="Ej. 37.5 = $37.500" value="0"></div></div>
 <div class="field"><label for="sendNote">Nota (opcional)</label><input id="sendNote" maxlength="80" placeholder="Cliente, pedido, referencia..."></div>
 <div class="notice" id="availableHint">Selecciona una cuenta para ver su disponibilidad.</div>
 <button class="btn full" type="submit">＋ Guardar envío</button>
 </form></div>
-<div class="notice">La ganancia se registra por operación. Puedes escribir el importe que recibiste por ese envío; la moneda se configura en Ajustes.</div>
+<div class="notice">Para COP, escribe el valor en miles: 37.5 equivale a $37.500. La aplicación lo convierte y guarda en pesos completos.</div>
 </section>
 
 <section class="view" id="calculator">
@@ -78,7 +78,7 @@ h2{font-size:20px;margin:0 0 5px}h3{font-size:15px;margin:0 0 12px}.sub{color:va
 <div class="section-head"><h3>Registrar un gasto</h3></div>
 <div class="panel">
 <form id="expenseForm">
-<div class="grid2"><div class="field"><label for="expenseAmount">Importe del gasto</label><input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="Ej. 25000" required></div><div class="field"><label for="expenseDate">Fecha del gasto</label><input id="expenseDate" type="date" required></div></div>
+<div class="grid2"><div class="field"><label for="expenseAmount">Importe del gasto (miles de COP)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="Ej. 25 = $25.000" required></div><div class="field"><label for="expenseDate">Fecha del gasto</label><input id="expenseDate" type="date" required></div></div>
 <div class="field"><label for="expenseCategory">Categoría</label><select id="expenseCategory"><option value="Compra de Robux">Compra de Robux</option><option value="Comisiones">Comisiones</option><option value="Publicidad">Publicidad</option><option value="Herramientas o software">Herramientas o software</option><option value="Diseño y recursos">Diseño y recursos</option><option value="Otros">Otros</option></select></div>
 <div class="field"><label for="expenseNote">Descripción (opcional)</label><input id="expenseNote" maxlength="100" placeholder="Ej. comisión de plataforma, promoción..."></div>
 <button class="btn full" type="submit">＋ Guardar gasto</button>
@@ -197,7 +197,7 @@ function render(){
 }
 $('sendAccount').addEventListener('change',render);
 $('sendForm').addEventListener('submit',e=>{
- e.preventDefault();const account=Number($('sendAccount').value),amount=Number($('sendAmount').value),date=$('sendDate').value,earning=Number($('sendEarning').value||0),note=$('sendNote').value.trim();
+ e.preventDefault();const account=Number($('sendAccount').value),amount=Number($('sendAmount').value),date=$('sendDate').value,earningInput=Number($('sendEarning').value||0),earning=earningInput*1000,note=$('sendNote').value.trim();
  if(!Number.isInteger(amount)||amount<=0){toast('Ingresa una cantidad entera de Robux.');return}
  if(!date||date>todayISO()){toast('La fecha no puede ser futura.');return}
  const occupiedAtDate=state.records.filter(r=>r.account===account&&r.date<=date&&r.releaseDate>date).reduce((s,r)=>s+r.amount,0);
@@ -221,7 +221,7 @@ $('calculateBtn').addEventListener('click',()=>{
 $('historyFilter').addEventListener('change',renderHistory);$('statusFilter').addEventListener('change',renderHistory);
 $('financeMonth').value=currentMonth();$('expenseDate').value=todayISO();
 $('financeMonth').addEventListener('change',renderEarnings);
-$('expenseForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('expenseAmount').value),date=$('expenseDate').value,category=$('expenseCategory').value,note=$('expenseNote').value.trim();if(!Number.isFinite(amount)||amount<=0){toast('Ingresa un gasto mayor que cero.');return}if(!date||date>todayISO()){toast('La fecha del gasto no puede ser futura.');return}state.expenses.push({id:uid(),amount,date,category,note});save();$('expenseForm').reset();$('expenseDate').value=todayISO();render();toast('Gasto registrado correctamente.');});
+$('expenseForm').addEventListener('submit',e=>{e.preventDefault();const amountInput=Number($('expenseAmount').value),amount=amountInput*1000,date=$('expenseDate').value,category=$('expenseCategory').value,note=$('expenseNote').value.trim();if(!Number.isFinite(amountInput)||amountInput<=0){toast('Ingresa un gasto mayor que cero.');return}if(!date||date>todayISO()){toast('La fecha del gasto no puede ser futura.');return}state.expenses.push({id:uid(),amount,date,category,note});save();$('expenseForm').reset();$('expenseDate').value=todayISO();render();toast('Gasto registrado correctamente.');});
 $('saveSettings').addEventListener('click',()=>{state.settings.currency=$('currency').value;state.settings.accountNames={};[1,2,3,4].forEach(a=>{const value=$(`accountName${a}`).value.trim();if(value)state.settings.accountNames[a]=value});save();render();toast('Nombres y ajustes guardados.')});
 $('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`robux-manager-backup-${todayISO()}.json`;a.click();URL.revokeObjectURL(url);toast('Copia de seguridad exportada.')});
 $('importBtn').addEventListener('click',()=>$('importFile').click());
