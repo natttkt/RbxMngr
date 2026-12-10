@@ -1,7 +1,7 @@
 {
   "name": "Robux Manager",
   "short_name": "Robux Manager",
-  "description": "Control de límites móviles de Robux y ganancias por envío.",
+  "description": "Control de límites móviles de Robux, ingresos y gastos mensuales.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0d0b18",

@@ -1,15 +1,23 @@
-Robux Manager — actualización con nombres de cuentas
+ROBux Manager – versión con balance mensual
 
-## Publicación
-Sube index.html, manifest.json, sw.js y README.txt directamente a la raíz del repositorio GitHub. En GitHub Pages selecciona Deploy from a branch, rama main y carpeta /(root).
+Incluye todo lo anterior y agrega:
+- Balance mensual de ingresos menos gastos.
+- Selector de mes y comparación contra el mes anterior.
+- Gráfica comparativa de los últimos seis meses.
+- Registro de gastos con fecha, categoría, importe y descripción.
+- Listado de movimientos, con eliminación de gastos.
+- Respaldo JSON incluye ingresos, nombres de cuentas y gastos.
 
-## Nombres personalizados
-En Ajustes puedes asignar nombres a Cuenta 1–4. Los nombres se guardan en el mismo almacenamiento local y se incluyen en las copias de seguridad. Los registros mantienen su número interno de cuenta, por lo que renombrar una cuenta no altera los cálculos ni el historial.
+Actualización en GitHub Pages:
+1. Descomprime el ZIP.
+2. En tu repositorio RbxMngr, entra a Add file > Upload files.
+3. Sube index.html, manifest.json, sw.js y README.txt directamente a la raíz.
+4. Confirma el reemplazo de archivos y pulsa Commit changes.
+5. Espera la publicación y recarga el mismo enlace.
 
-## Cálculos y datos
-Cada envío ocupa capacidad hasta su fecha + 30 días, individualmente. La aplicación no consulta Roblox ni solicita contraseñas. Los datos se guardan en el navegador del dispositivo y no se sincronizan automáticamente entre equipos. Exporta respaldos periódicamente.
+Compatibilidad de datos:
+- Los registros anteriores de envíos e ingresos permanecen en localStorage.
+- Los gastos comienzan vacíos; registra tus gastos a partir de ahora.
+- La versión acepta respaldos antiguos sin gastos y los importa con una lista vacía.
 
-Las ganancias se introducen manualmente en cada envío; la moneda se selecciona en Ajustes.
-
-## Actualizar desde una versión anterior
-En GitHub, abre el repositorio y usa Add file > Upload files. Sube los archivos de esta carpeta directamente a la raíz del repositorio (no la carpeta contenedora). Si GitHub pregunta si deseas reemplazar archivos existentes, confirma y luego pulsa Commit changes. El nuevo Service Worker usa caché v2 para retirar la caché anterior. Después abre la web y recarga; si Chrome conserva la versión vieja, cierra la pestaña y vuelve a abrirla.
+La aplicación no se conecta con Roblox ni con bancos. Los ingresos y gastos son datos manuales.

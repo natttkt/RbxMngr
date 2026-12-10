@@ -68,10 +68,26 @@ h2{font-size:20px;margin:0 0 5px}h3{font-size:15px;margin:0 0 12px}.sub{color:va
 </section>
 
 <section class="view" id="earnings">
-<h2>Mis ganancias</h2><p class="sub">Ingresos que has registrado por cada envío.</p>
-<div class="hero"><div class="eyebrow">Ganancias acumuladas</div><div class="big money" id="earningsTotal">$0</div><small id="earningsMeta">0 operaciones · 0 Robux enviados</small></div>
-<div class="accounts" id="earningsByAccount"></div>
-<div class="section-head"><h3>Detalle de ingresos</h3></div><div class="list" id="earningsList"></div>
+<h2>Balance financiero</h2><p class="sub">Revisa ingresos, gastos y cuánto dinero realmente te queda cada mes.</p>
+<div class="panel" style="margin-bottom:12px"><div class="field" style="margin:0"><label for="financeMonth">Mes que quieres revisar</label><input id="financeMonth" type="month"></div></div>
+<div class="panel" style="margin-bottom:12px"><div class="eyebrow">Ingresos acumulados de todos los meses</div><div class="big money" id="earningsTotal" style="font-size:25px">$0</div><small class="muted" id="earningsMeta">0 operaciones · 0 Robux enviados</small></div>
+<div class="hero"><div class="eyebrow">Balance neto del mes</div><div class="big money" id="monthNet">$0</div><small id="monthCaption">Ingresos menos gastos</small></div>
+<div class="stats"><div class="stat"><span>Ingresos del mes</span><strong class="money" id="monthIncome">$0</strong></div><div class="stat"><span>Gastos del mes</span><strong id="monthExpenses">$0</strong></div><div class="stat"><span>Operaciones</span><strong id="monthOps">0</strong></div></div>
+<div class="panel" style="margin-bottom:12px"><h3>Comparación con el mes anterior</h3><div id="monthComparison" class="sub" style="margin:0">Aún no hay datos para comparar.</div></div>
+<div class="panel" style="margin-bottom:12px"><h3>Últimos 6 meses</h3><div id="monthlyChart" class="list"></div></div>
+<div class="section-head"><h3>Registrar un gasto</h3></div>
+<div class="panel">
+<form id="expenseForm">
+<div class="grid2"><div class="field"><label for="expenseAmount">Importe del gasto</label><input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="Ej. 25000" required></div><div class="field"><label for="expenseDate">Fecha del gasto</label><input id="expenseDate" type="date" required></div></div>
+<div class="field"><label for="expenseCategory">Categoría</label><select id="expenseCategory"><option value="Compra de Robux">Compra de Robux</option><option value="Comisiones">Comisiones</option><option value="Publicidad">Publicidad</option><option value="Herramientas o software">Herramientas o software</option><option value="Diseño y recursos">Diseño y recursos</option><option value="Otros">Otros</option></select></div>
+<div class="field"><label for="expenseNote">Descripción (opcional)</label><input id="expenseNote" maxlength="100" placeholder="Ej. comisión de plataforma, promoción..."></div>
+<button class="btn full" type="submit">＋ Guardar gasto</button>
+</form></div>
+<div class="section-head"><h3>Ingresos por cuenta</h3></div><div class="accounts" id="earningsByAccount"></div>
+<div class="section-head"><h3>Movimientos del mes</h3><span class="muted" style="font-size:11px">Ingresos y gastos</span></div><div class="list" id="monthlyTransactions"></div>
+<div class="section-head"><h3>Todos los ingresos</h3></div><div class="list" id="earningsList"></div>
+<div class="section-head"><h3>Todos los gastos</h3></div><div class="list" id="expensesList"></div>
+<div class="notice">El balance se calcula con las fechas de cada movimiento. Los importes son los que tú registras; la aplicación no consulta bancos, Roblox ni comisiones externas.</div>
 </section>
 
 <section class="view" id="settings">
@@ -104,8 +120,8 @@ const fmtDate=s=>parseDate(s).toLocaleDateString('es-CO',{day:'2-digit',month:'s
 const number=n=>new Intl.NumberFormat('es-CO',{maximumFractionDigits:0}).format(n);
 const money=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:state.settings.currency||'COP',maximumFractionDigits:2}).format(n||0);
 const uid=()=>`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
-let state={version:1,settings:{currency:'COP',accountNames:{}},records:[]};
-try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&Array.isArray(saved.records))state={...state,...saved,settings:{...state.settings,...saved.settings,accountNames:{...state.settings.accountNames,...(saved.settings.accountNames||{})}}}}catch(e){console.warn('No se pudo leer el almacenamiento',e)}
+let state={version:2,settings:{currency:'COP',accountNames:{}},records:[],expenses:[]};
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&Array.isArray(saved.records))state={...state,...saved,expenses:Array.isArray(saved.expenses)?saved.expenses:[],settings:{...state.settings,...saved.settings,accountNames:{...state.settings.accountNames,...(saved.settings.accountNames||{})}}}}catch(e){console.warn('No se pudo leer el almacenamiento',e)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('No se pudo guardar. Revisa el espacio del navegador.')}};
 const toast=msg=>{const el=$('toast');el.textContent=msg;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2400)};
 const accountName=a=>(state.settings.accountNames?.[a]||`Cuenta ${a}`).trim()||`Cuenta ${a}`;
@@ -115,6 +131,11 @@ const used=account=>activeRecords(account).reduce((s,r)=>s+r.amount,0);
 const available=account=>Math.max(0,LIMIT-used(account));
 const totalSent=()=>state.records.reduce((s,r)=>s+r.amount,0);
 const totalEarnings=()=>state.records.reduce((s,r)=>s+(Number(r.earning)||0),0);
+const monthOf=date=>String(date||'').slice(0,7);
+const monthSum=(rows,month,key)=>rows.filter(r=>monthOf(r.date)===month).reduce((sum,r)=>sum+(Number(r[key])||0),0);
+const monthLabel=month=>{const [y,m]=month.split('-').map(Number);return new Date(y,m-1,15).toLocaleDateString('es-CO',{month:'long',year:'numeric'})};
+const previousMonth=month=>{const [y,m]=month.split('-').map(Number),d=new Date(y,m-2,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`};
+const currentMonth=()=>todayISO().slice(0,7);
 const sortedPending=()=>state.records.filter(isPending).sort((a,b)=>a.releaseDate.localeCompare(b.releaseDate)||a.date.localeCompare(b.date));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));render();window.scrollTo({top:0,behavior:'smooth'})}
@@ -141,10 +162,28 @@ function renderCalendar(){
  $('calendarList').innerHTML=arr.length?Object.entries(groups).map(([date,rows])=>`<div class="calendar-day"><h4>${fmtDate(date)}</h4>${rows.map(r=>`<div class="calendar-entry"><span>${esc(accountName(r.account))} · enviado ${fmtDate(r.date)}</span><b>${number(r.amount)} R$</b></div>`).join('')}</div>`).join(''):'<div class="empty">No hay Robux pendientes de liberación.</div>';
 }
 function renderEarnings(){
- $('earningsTotal').textContent=money(totalEarnings());$('earningsMeta').textContent=`${state.records.length} operaciones · ${number(totalSent())} Robux enviados`;
- $('earningsByAccount').innerHTML=[1,2,3,4].map(a=>{const rows=state.records.filter(r=>r.account===a),sum=rows.reduce((s,r)=>s+(Number(r.earning)||0),0);return `<div class="account"><div class="muted" style="font-size:12px">${esc(accountName(a))}</div><div class="balance money" style="font-size:22px">${money(sum)}</div><small class="muted">${rows.length} operaciones · ${number(rows.reduce((s,r)=>s+r.amount,0))} R$ enviados</small></div>`}).join('');
- const arr=[...state.records].filter(r=>Number(r.earning)>0).sort((a,b)=>b.date.localeCompare(a.date));
- $('earningsList').innerHTML=arr.length?arr.map(r=>`<div class="item"><div><strong>${esc(accountName(r.account))} · ${number(r.amount)} R$</strong><small>${fmtDate(r.date)}</small></div><b class="amount money">${money(r.earning)}</b></div>`).join(''):'<div class="empty">Aún no has registrado ganancias.</div>';
+ const month=$('financeMonth').value||currentMonth(),prev=previousMonth(month);
+ const income=monthSum(state.records,month,'earning'),expenses=monthSum(state.expenses,month,'amount'),net=income-expenses;
+ const prevIncome=monthSum(state.records,prev,'earning'),prevExpenses=monthSum(state.expenses,prev,'amount'),prevNet=prevIncome-prevExpenses;
+ $('earningsTotal').textContent=money(totalEarnings());$('earningsMeta').textContent=`${state.records.length} operaciones · ${number(totalSent())} Robux enviados · ${state.expenses.length} gastos registrados`;
+ $('monthNet').textContent=money(net);$('monthNet').style.color=net<0?'var(--red)':'var(--mint)';
+ $('monthCaption').textContent=`${monthLabel(month)} · ${money(income)} de ingresos − ${money(expenses)} de gastos`;
+ $('monthIncome').textContent=money(income);$('monthExpenses').textContent=money(expenses);$('monthOps').textContent=state.records.filter(r=>monthOf(r.date)===month).length;
+ let comparison='';
+ if(prevIncome===0&&prevExpenses===0){comparison=`No hay movimientos registrados en ${monthLabel(prev)} para comparar.`}
+ else {const delta=net-prevNet,sign=delta>0?'+':'';const pct=prevNet!==0?(delta/Math.abs(prevNet))*100:null;comparison=`Balance de ${monthLabel(prev)}: <b>${money(prevNet)}</b>. Este mes ${delta>=0?'mejoró':'bajó'} ${sign}${money(delta)}${pct===null?'':` (${sign}${pct.toFixed(1)}%)`}.`;}
+ $('monthComparison').innerHTML=comparison;
+ $('earningsByAccount').innerHTML=[1,2,3,4].map(a=>{const rows=state.records.filter(r=>r.account===a&&monthOf(r.date)===month),sum=rows.reduce((s,r)=>s+(Number(r.earning)||0),0);return `<div class="account"><div class="muted" style="font-size:12px">${esc(accountName(a))}</div><div class="balance money" style="font-size:22px">${money(sum)}</div><small class="muted">${rows.length} operaciones · ${number(rows.reduce((s,r)=>s+r.amount,0))} R$ enviados</small></div>`}).join('');
+ const months=[];const [yy,mm]=month.split('-').map(Number);for(let i=5;i>=0;i--){const d=new Date(yy,mm-1-i,1);months.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}
+ const chartData=months.map(m=>({m,inc:monthSum(state.records,m,'earning'),exp:monthSum(state.expenses,m,'amount')}));const max=Math.max(1,...chartData.flatMap(x=>[x.inc,x.exp]));
+ $('monthlyChart').innerHTML=chartData.map(x=>`<div style="padding:7px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:5px"><b>${esc(monthLabel(x.m))}</b><span class="muted">Neto: ${money(x.inc-x.exp)}</span></div><div style="height:8px;background:#332b4d;border-radius:8px;overflow:hidden;margin-bottom:4px"><div style="height:100%;width:${x.inc/max*100}%;background:linear-gradient(90deg,var(--purple),var(--pink));border-radius:8px"></div></div><div style="height:6px;background:#332b4d;border-radius:8px;overflow:hidden"><div style="height:100%;width:${x.exp/max*100}%;background:var(--red);border-radius:8px"></div></div><div class="muted" style="font-size:10px;margin-top:3px">Ingresos ${money(x.inc)} · Gastos ${money(x.exp)}</div></div>`).join('');
+ const tx=[...state.records.filter(r=>monthOf(r.date)===month).map(r=>({type:'income',date:r.date,amount:Number(r.earning)||0,title:`Ingreso · ${esc(accountName(r.account))}`,detail:`${number(r.amount)} Robux enviados`,id:r.id})),...state.expenses.filter(e=>monthOf(e.date)===month).map(e=>({type:'expense',date:e.date,amount:Number(e.amount)||0,title:`Gasto · ${esc(e.category)}`,detail:esc(e.note||'Sin descripción'),id:e.id}))].sort((a,b)=>b.date.localeCompare(a.date));
+ $('monthlyTransactions').innerHTML=tx.length?tx.map(t=>`<div class="item"><div><strong>${t.title}</strong><small>${fmtDate(t.date)} · ${t.detail}</small></div><b class="amount" style="color:${t.type==='income'?'var(--mint)':'var(--red)'}">${t.type==='income'?'+':'−'}${money(t.amount)}</b></div>`).join(''):'<div class="empty">No hay movimientos en este mes.</div>';
+ const incomes=[...state.records].filter(r=>Number(r.earning)>0).sort((a,b)=>b.date.localeCompare(a.date));
+ $('earningsList').innerHTML=incomes.length?incomes.map(r=>`<div class="item"><div><strong>${esc(accountName(r.account))} · ${number(r.amount)} R$</strong><small>${fmtDate(r.date)}</small></div><b class="amount money">${money(r.earning)}</b></div>`).join(''):'<div class="empty">Aún no has registrado ingresos.</div>';
+ const exp=[...state.expenses].sort((a,b)=>b.date.localeCompare(a.date));
+ $('expensesList').innerHTML=exp.length?exp.map(e=>`<div class="item"><div><strong>${esc(e.category)}</strong><small>${fmtDate(e.date)}${e.note?' · '+esc(e.note):''}</small></div><div style="text-align:right"><b class="amount" style="color:var(--red)">${money(e.amount)}</b><br><button class="btn danger small" data-expense-delete="${esc(e.id)}">Eliminar</button></div></div>`).join(''):'<div class="empty">Aún no has registrado gastos.</div>';
+ document.querySelectorAll('[data-expense-delete]').forEach(b=>b.addEventListener('click',()=>{if(confirm('¿Eliminar este gasto?')){state.expenses=state.expenses.filter(e=>e.id!==b.dataset.expenseDelete);save();render();toast('Gasto eliminado.')}}));
 }
 function render(){
  $('todayPill').textContent=new Date().toLocaleDateString('es-CO',{day:'numeric',month:'short'});
@@ -180,12 +219,15 @@ $('calculateBtn').addEventListener('click',()=>{
  out.innerHTML=`<div class="panel"><div class="eyebrow">Propuesta de reparto</div><div class="big" style="font-size:28px">${number(total)} <small style="font-size:14px">de ${number(target)} R$</small></div><p class="sub">${usedAccounts===1?'Una sola cuenta puede cubrir el envío.':`Se utilizarían ${usedAccounts} cuentas.`}</p>${rows||'<div class="empty">No hay disponibilidad para esta solicitud.</div>'}<div class="result-row"><span><b>Quedaría pendiente</b></span><b style="color:${remaining?'var(--red)':'var(--mint)'}">${number(remaining)} R$</b></div></div>`;
 });
 $('historyFilter').addEventListener('change',renderHistory);$('statusFilter').addEventListener('change',renderHistory);
+$('financeMonth').value=currentMonth();$('expenseDate').value=todayISO();
+$('financeMonth').addEventListener('change',renderEarnings);
+$('expenseForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('expenseAmount').value),date=$('expenseDate').value,category=$('expenseCategory').value,note=$('expenseNote').value.trim();if(!Number.isFinite(amount)||amount<=0){toast('Ingresa un gasto mayor que cero.');return}if(!date||date>todayISO()){toast('La fecha del gasto no puede ser futura.');return}state.expenses.push({id:uid(),amount,date,category,note});save();$('expenseForm').reset();$('expenseDate').value=todayISO();render();toast('Gasto registrado correctamente.');});
 $('saveSettings').addEventListener('click',()=>{state.settings.currency=$('currency').value;state.settings.accountNames={};[1,2,3,4].forEach(a=>{const value=$(`accountName${a}`).value.trim();if(value)state.settings.accountNames[a]=value});save();render();toast('Nombres y ajustes guardados.')});
 $('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`robux-manager-backup-${todayISO()}.json`;a.click();URL.revokeObjectURL(url);toast('Copia de seguridad exportada.')});
 $('importBtn').addEventListener('click',()=>$('importFile').click());
-$('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.records)||!data.settings)throw Error('Formato');const valid=data.records.every(r=>r.id&&[1,2,3,4].includes(Number(r.account))&&Number.isInteger(Number(r.amount))&&Number(r.amount)>0&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&r.releaseDate===addDays(r.date,DAYS));if(!valid)throw Error('Registros inválidos');if(!confirm(`Se importarán ${data.records.length} registros y reemplazarán los datos actuales. ¿Continuar?`))return;state={version:1,settings:{currency:['COP','USD','EUR','MXN','ARS','PEN'].includes(data.settings.currency)?data.settings.currency:'COP',accountNames:data.settings.accountNames&&typeof data.settings.accountNames==='object'?data.settings.accountNames:{}},records:data.records.map(r=>({...r,account:Number(r.account),amount:Number(r.amount),earning:Number(r.earning)||0,note:String(r.note||'')}))};save();render();toast('Respaldo restaurado.')}catch(err){alert('No se pudo restaurar. Verifica que sea un respaldo válido de Robux Manager.')}finally{e.target.value=''}});
-$('clearBtn').addEventListener('click',()=>{if(confirm('¿Seguro que deseas borrar TODOS los envíos y ganancias? Exporta un respaldo antes si quieres conservarlos.')){state.records=[];save();render();toast('Todos los registros fueron borrados.')}});
-$('sendDate').value=todayISO();
+$('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.records)||!data.settings)throw Error('Formato');const incomingExpenses=Array.isArray(data.expenses)?data.expenses:[];const valid=data.records.every(r=>r.id&&[1,2,3,4].includes(Number(r.account))&&Number.isInteger(Number(r.amount))&&Number(r.amount)>0&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&r.releaseDate===addDays(r.date,DAYS))&&incomingExpenses.every(x=>x.id&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0&&/^\d{4}-\d{2}-\d{2}$/.test(x.date));if(!valid)throw Error('Registros inválidos');if(!confirm(`Se importarán ${data.records.length} registros y reemplazarán los datos actuales. ¿Continuar?`))return;state={version:2,settings:{currency:['COP','USD','EUR','MXN','ARS','PEN'].includes(data.settings.currency)?data.settings.currency:'COP',accountNames:data.settings.accountNames&&typeof data.settings.accountNames==='object'?data.settings.accountNames:{}},records:data.records.map(r=>({...r,account:Number(r.account),amount:Number(r.amount),earning:Number(r.earning)||0,note:String(r.note||'')})),expenses:incomingExpenses.map(x=>({...x,amount:Number(x.amount),category:String(x.category||'Otros'),note:String(x.note||'')}))};save();render();toast('Respaldo restaurado.')}catch(err){alert('No se pudo restaurar. Verifica que sea un respaldo válido de Robux Manager.')}finally{e.target.value=''}});
+$('clearBtn').addEventListener('click',()=>{if(confirm('¿Seguro que deseas borrar TODOS los envíos y ganancias? Exporta un respaldo antes si quieres conservarlos.')){state.records=[];state.expenses=[];save();render();toast('Todos los registros fueron borrados.')}});
+$('sendDate').value=todayISO();$('expenseDate').value=todayISO();$('financeMonth').value=currentMonth();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();
 })();
